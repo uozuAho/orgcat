@@ -15,7 +15,7 @@
 # - `fly logs`, or logs at https://fly.io/apps/woz-orgcat/monitoring
 
 # fly will scale down to zero with no usage.
-# To destory the app and all resources:
+# To destroy the app and all resources:
 ./destroy.sh
 ```
 

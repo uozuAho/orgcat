@@ -5,32 +5,29 @@ goal is to be able to test hosting services for ease of (re)deployment,
 monitoring and debugging and more.
 
 # Quick start
-To run locally in a fresh dev environment:
-
-- install .NET 7
+- install dotnet 8
 - install docker
 
 ```sh
-# Dev:
-./db_reset.sh                           # wipes & recreates database
-dotnet run --project src/orgcat.web     # runs the web server
+# check it works
+./run_tests.sh
 
-# see what's in the db
+# wipes & recreates database
+./db_reset.sh
+# see what's in the db with psql
 docker exec -it orgcat_pg psql -U postgres -d orgcat
 
-
 # Run locally in a production-like mode in docker
+# (load balancer, multiple app servers)
 cd src
 docker-compose build && docker-compose up -d
 cd orgcat.postgresdb
-docker cp seeddb.sql src-db-1:/seeddb.sql
-MSYS_NO_PATHCONV=1 docker exec src-db-1 psql -U postgres -d orgcat -f /seeddb.sql
+docker cp seeddb.sql src_db_1:/seeddb.sql
+docker exec src_db_1 psql -U postgres -d orgcat -f /seeddb.sql
 # goto localhost:5057
-
 
 # Deployment:
 # See readmes under infra/ for deployment options.
-
 
 # Other stuff:
 # to reproduce the concurrency bug that makes a new survey id unusable:
@@ -85,6 +82,10 @@ fix the bug?
 
 
 # To do
+- how to run tests?
+- docker compose
+    - seed db on startup
+    - fix 'FATAL:  role "-d" does not exist' db logs due to healthcheck
 - check fly + neon infra vs requirements
 - set log level to warn (appsettings)
     - update concbug tag with this

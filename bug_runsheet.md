@@ -2,7 +2,7 @@
 
 # Setup
 - deploy tag `concbug`
-    - if you've already deployed later db migrations, you'll need to drop an
+    - if you've already deployed later db migrations, you'll need to drop and
       recreate the database.
 
 # Go
