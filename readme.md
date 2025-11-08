@@ -80,8 +80,10 @@ fix the bug?
 
 
 # To do
-- fix db migration in docker-compose. follow readme, check db/migrate container
-  logs. something wrong with DataProtectionKeys table (doesn't exist. why?)
+- docker compose
+    - seed db on startup
+    - fix 'FATAL:  role "-d" does not exist' db logs due to healthcheck
+- how to run tests?
 - check fly + neon infra vs requirements
 - set log level to warn (appsettings)
     - update concbug tag with this
