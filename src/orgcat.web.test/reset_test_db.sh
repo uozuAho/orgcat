@@ -16,4 +16,4 @@ popd
 
 # seed data
 docker cp seed_test_data.sql orgcat_pg_test:/seed_test_data.sql
-MSYS_NO_PATHCONV=1 docker exec orgcat_pg_test psql -U postgres -d orgcat_test -f /seed_test_data.sql
+docker exec orgcat_pg_test psql -U postgres -d orgcat_test -f /seed_test_data.sql

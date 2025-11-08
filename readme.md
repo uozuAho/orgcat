@@ -9,14 +9,16 @@ monitoring and debugging and more.
 - install docker
 
 ```sh
-# run & test the db and web server locally:
-./db_reset.sh                           # wipes & recreates database
-dotnet run --project src/orgcat.web     # runs the web server
+# check it works
+./run_tests.sh
 
+# wipes & recreates database
+./db_reset.sh
 # see what's in the db with psql
 docker exec -it orgcat_pg psql -U postgres -d orgcat
 
-# Run locally in a production-like mode in docker (load balancer, multiple apps)
+# Run locally in a production-like mode in docker
+# (load balancer, multiple app servers)
 cd src
 docker-compose build && docker-compose up -d
 cd orgcat.postgresdb
@@ -80,10 +82,10 @@ fix the bug?
 
 
 # To do
+- how to run tests?
 - docker compose
     - seed db on startup
     - fix 'FATAL:  role "-d" does not exist' db logs due to healthcheck
-- how to run tests?
 - check fly + neon infra vs requirements
 - set log level to warn (appsettings)
     - update concbug tag with this
