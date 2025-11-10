@@ -82,7 +82,6 @@ fix the bug?
 
 
 # To do
-- how to run tests?
 - docker compose
     - seed db on startup
     - fix 'FATAL:  role "-d" does not exist' db logs due to healthcheck
