@@ -18,7 +18,7 @@ Follow these specs. Use AWS best practices for any missing details.
 - two AZs
 - public ALB
 - no custom domain, use amazon-managed certificate with automated renewal
-- terminate TLS outside of web app, so that web app only deals with plan HTTP
+- terminate TLS outside of web app, so that web app only deals with plain HTTP
 - per AZ:
     - subnet for ECS tasks
     - separate subnet for database
