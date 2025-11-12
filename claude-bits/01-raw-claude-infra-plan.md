@@ -1,7 +1,34 @@
 # AWS Infrastructure Plan for OrgCat Web Application
 
+Made with raw claude, sonnet 4.5, no plugins.
+
+# My summary + review
+Standard, boring, guess that's fine? Not super detailed, lots of repetition.
+
+- network
+    - Multi-AZ VPC spanning at least 3 Availability Zones
+        - enable VPC flow logs
+    - subnets
+        - public: LB + nat gateway
+        - private: ECS
+        - isolated: RDS
+    - AWS WAF on ALB to protect against common exploits
+    - AWS Shield Standard (automatic) for DDoS protection
+- compute
+    - ECS fargate
+    - rolling deployment with circuit breaker
+- database
+    - RDS latestt
+    - multi az with auto failover
+    - Enhanced monitoring, perf insights
+- deployment
+    - codepipeline or step functions to do deployment
+
 ## Overview
-This plan outlines a production-ready AWS infrastructure for a .NET Core 8 web application with Razor Pages and PostgreSQL database, using AWS CDK for infrastructure as code. The architecture follows AWS best practices for high availability, security, monitoring, and operational excellence.
+This plan outlines a production-ready AWS infrastructure for a .NET Core 8 web
+application with Razor Pages and PostgreSQL database, using AWS CDK for
+infrastructure as code. The architecture follows AWS best practices for high
+availability, security, monitoring, and operational excellence.
 
 ## Architecture Components
 
@@ -340,27 +367,37 @@ When implementing with AWS CDK, recommend the following stack organization:
 
 1. **NetworkStack**: VPC, subnets, NAT gateways, security groups
 2. **DatabaseStack**: RDS, parameter groups, secrets (depends on NetworkStack)
-3. **ComputeStack**: ECS cluster, task definitions, services (depends on NetworkStack, DatabaseStack)
-4. **LoadBalancerStack**: ALB, target groups, listeners (depends on ComputeStack)
+3. **ComputeStack**: ECS cluster, task definitions, services (depends on
+   NetworkStack, DatabaseStack)
+4. **LoadBalancerStack**: ALB, target groups, listeners (depends on
+   ComputeStack)
 5. **DnsStack**: Route 53, ACM certificates (depends on LoadBalancerStack)
 6. **PipelineStack**: CodePipeline, CodeBuild, ECR
 7. **MonitoringStack**: CloudWatch dashboards, alarms, SNS topics
 
 ## Key Considerations
 
-1. **Database Migrations**: Critical to run before new app version deploys. Consider using AWS Step Functions for complex orchestration with error handling.
+1. **Database Migrations**: Critical to run before new app version deploys.
+   Consider using AWS Step Functions for complex orchestration with error
+   handling.
 
-2. **Zero-Downtime Deployments**: ECS rolling deployments with health checks ensure new containers are healthy before old ones are terminated.
+2. **Zero-Downtime Deployments**: ECS rolling deployments with health checks
+   ensure new containers are healthy before old ones are terminated.
 
-3. **Secrets Rotation**: Implement automatic rotation for database credentials. Ensure application handles connection resets gracefully.
+3. **Secrets Rotation**: Implement automatic rotation for database credentials.
+   Ensure application handles connection resets gracefully.
 
-4. **Monitoring**: Set up comprehensive monitoring from day one. Include custom application metrics.
+4. **Monitoring**: Set up comprehensive monitoring from day one. Include custom
+   application metrics.
 
-5. **Cost Management**: Start with monitoring and alerts. Right-size resources after observing real-world usage patterns.
+5. **Cost Management**: Start with monitoring and alerts. Right-size resources
+   after observing real-world usage patterns.
 
-6. **Security**: Follow least-privilege principle. Regular security audits. Keep dependencies updated.
+6. **Security**: Follow least-privilege principle. Regular security audits. Keep
+   dependencies updated.
 
-7. **Documentation**: Maintain runbooks for common operations (deployments, rollbacks, scaling, incident response).
+7. **Documentation**: Maintain runbooks for common operations (deployments,
+   rollbacks, scaling, incident response).
 
 ## Success Metrics
 

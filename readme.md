@@ -82,6 +82,18 @@ fix the bug?
 
 
 # To do
+- WIP: claude infra
+    - implement with raw claude
+    - implement with aws claude
+    - review each implementation with the other
+    - maybe later:
+        - codedeploy can do this?
+            - run db migrations
+            - Canary deploy web app (10% for 5 minutes, then 100%)
+            - run smoke tests on canary app
+        - rollback
+            - app
+            - db
 - docker compose
     - seed db on startup
     - fix 'FATAL:  role "-d" does not exist' db logs due to healthcheck

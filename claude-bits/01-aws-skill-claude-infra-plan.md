@@ -1,9 +1,17 @@
-NOTE: claude didn't seem to use any skills/MCPs etc. (?) when writing this.
-
 # AWS Infrastructure Plan for OrgCat Web Application
 
+Claude + AWS skills and MCPs.
+
+NOTE: claude didn't seem to use any skills/MCPs etc. (?) when writing this.
+
+# My summary and review
+- difference: VPC endpoints. What are these, why?
+- meh, got bored. both seem same-ish
+
 ## Overview
-This plan outlines a production-ready AWS infrastructure for the OrgCat dotnet core 8 web application using ECS (Elastic Container Service) with best practices for deployability, availability, redundancy, backup, security, and monitoring.
+This plan outlines a production-ready AWS infrastructure for the OrgCat dotnet
+core 8 web application using ECS (Elastic Container Service) with best practices
+for deployability, availability, redundancy, backup, security, and monitoring.
 
 ## Architecture Summary
 - **Compute**: ECS Fargate for containerized application hosting
@@ -11,7 +19,8 @@ This plan outlines a production-ready AWS infrastructure for the OrgCat dotnet c
 - **Load Balancing**: Application Load Balancer (ALB)
 - **Networking**: Multi-AZ VPC with public and private subnets
 - **Container Registry**: Amazon ECR for Docker images
-- **Deployment**: AWS CodeDeploy for blue/green deployments with pre-deployment migration tasks
+- **Deployment**: AWS CodeDeploy for blue/green deployments with pre-deployment
+  migration tasks
 - **Infrastructure as Code**: AWS CDK (TypeScript or Python)
 
 ---
@@ -28,7 +37,8 @@ This plan outlines a production-ready AWS infrastructure for the OrgCat dotnet c
 
 ### Network Security
 - **Internet Gateway**: For public subnet internet access
-- **NAT Gateways**: One per AZ in public subnets for outbound traffic from private subnets (high availability)
+- **NAT Gateways**: One per AZ in public subnets for outbound traffic from
+  private subnets (high availability)
 - **VPC Endpoints**:
   - S3 Gateway Endpoint (cost-effective)
   - ECR API and DKR endpoints (PrivateLink)
@@ -47,7 +57,8 @@ This plan outlines a production-ready AWS infrastructure for the OrgCat dotnet c
 - **Configuration**:
   - Enable image scanning on push for vulnerability detection
   - Enable encryption at rest using AWS KMS
-  - Lifecycle policies to retain last 10 images and delete untagged images after 7 days
+  - Lifecycle policies to retain last 10 images and delete untagged images after
+    7 days
   - Cross-region replication (optional, for DR strategy)
 
 ### ECS Cluster
@@ -92,7 +103,8 @@ This plan outlines a production-ready AWS infrastructure for the OrgCat dotnet c
   - **Minimum Healthy Percent**: 100 (maintain capacity during deployments)
   - **Maximum Percent**: 200 (allows new tasks before terminating old)
 - **Load Balancing**: Integrated with Application Load Balancer
-- **Service Discovery**: AWS Cloud Map (optional, for service-to-service communication)
+- **Service Discovery**: AWS Cloud Map (optional, for service-to-service
+  communication)
 - **Health Check Grace Period**: 60-120 seconds for application startup
 - **Auto Scaling**: Target tracking scaling policies
 
@@ -142,7 +154,8 @@ This plan outlines a production-ready AWS infrastructure for the OrgCat dotnet c
 ### Amazon RDS for PostgreSQL
 - **Engine**: PostgreSQL (latest compatible version with application)
 - **Deployment**: Multi-AZ for high availability and automatic failover
-- **Instance Class**: Start with db.t4g.medium or db.r6g.large (based on workload)
+- **Instance Class**: Start with db.t4g.medium or db.r6g.large (based on
+  workload)
 - **Storage**:
   - Type: General Purpose SSD (gp3) for cost-effectiveness
   - Allocated: Start with 100 GB
@@ -180,7 +193,8 @@ This plan outlines a production-ready AWS infrastructure for the OrgCat dotnet c
 ## 5. Deployment Strategy
 
 ### CI/CD Pipeline Overview
-The deployment process will use AWS native services to implement blue/green deployments with pre-deployment database migrations.
+The deployment process will use AWS native services to implement blue/green
+deployments with pre-deployment database migrations.
 
 ### CodePipeline Structure
 - **Source Stage**: GitHub/CodeCommit repository webhook trigger
@@ -190,7 +204,8 @@ The deployment process will use AWS native services to implement blue/green depl
 ### CodeBuild
 - **Build Projects**:
   1. **App Build**: Build app container, push to ECR `orgcat-app`
-  2. **Migration Build**: Build migrations container, push to ECR `orgcat-migrations`
+  2. **Migration Build**: Build migrations container, push to ECR
+     `orgcat-migrations`
 - **Buildspec**:
   - Build Docker images
   - Run security scanning
@@ -407,7 +422,8 @@ The deployment process will use AWS native services to implement blue/green depl
 - **Scaling Metrics**:
   - **Target Tracking**: CPU utilization target (e.g., 70%)
   - **Target Tracking**: Memory utilization target (e.g., 80%)
-  - **Target Tracking**: ALB request count per target (e.g., 1000 requests/target)
+  - **Target Tracking**: ALB request count per target (e.g., 1000
+    requests/target)
 - **Scaling Limits**:
   - Minimum tasks: 2 (for availability)
   - Maximum tasks: 10 (adjust based on expected traffic)
@@ -458,7 +474,8 @@ The deployment process will use AWS native services to implement blue/green depl
 - **RPO (Recovery Point Objective)**: Target 1 hour (based on automated backups)
 - **DR Strategy**:
   - **Pilot Light**: Keep RDS read replica in another region
-  - **Warm Standby**: Full stack in another region at reduced capacity (optional for critical apps)
+  - **Warm Standby**: Full stack in another region at reduced capacity (optional
+    for critical apps)
 - **Recovery Steps**:
   1. Restore RDS from snapshot in target region
   2. Deploy CDK stack in target region
@@ -467,8 +484,10 @@ The deployment process will use AWS native services to implement blue/green depl
 
 ### Infrastructure Backup
 - **CDK Code**: Version controlled in Git (single source of truth)
-- **Configuration**: Stored in Secrets Manager and Parameter Store (backed up automatically)
-- **Infrastructure Snapshots**: Use AWS Backup for automated RDS snapshot management
+- **Configuration**: Stored in Secrets Manager and Parameter Store (backed up
+  automatically)
+- **Infrastructure Snapshots**: Use AWS Backup for automated RDS snapshot
+  management
 
 ---
 
@@ -477,27 +496,33 @@ The deployment process will use AWS native services to implement blue/green depl
 ### Compute Cost Optimization
 - **Fargate Spot**: Use for 50% of ECS capacity (up to 70% cost savings)
 - **Right-sizing**: Start small, scale based on actual usage metrics
-- **Reserved Capacity**: After 3-6 months of stable usage, consider Savings Plans for 20-50% savings
+- **Reserved Capacity**: After 3-6 months of stable usage, consider Savings
+  Plans for 20-50% savings
 - **Auto Scaling**: Scale down during off-peak hours
 
 ### Database Cost Optimization
 - **Instance Type**: Start with t4g (Graviton) for better price/performance
 - **Storage**: Use gp3 over gp2 for better baseline performance at lower cost
-- **Reserved Instances**: After 3-6 months, purchase 1-year reserved instance for 30-40% savings
+- **Reserved Instances**: After 3-6 months, purchase 1-year reserved instance
+  for 30-40% savings
 - **Storage Optimization**: Monitor and remove old snapshots regularly
 
 ### Network Cost Optimization
 - **VPC Endpoints**: Reduce NAT Gateway data transfer costs
-- **Single NAT Gateway**: In non-prod, use one NAT Gateway (trade-off: availability)
-- **CloudFront**: If serving static assets, use CloudFront CDN to reduce ALB costs
+- **Single NAT Gateway**: In non-prod, use one NAT Gateway (trade-off:
+  availability)
+- **CloudFront**: If serving static assets, use CloudFront CDN to reduce ALB
+  costs
 
 ### Monitoring Cost Optimization
 - **Log Retention**: Set appropriate retention (30-90 days, not indefinite)
 - **Metrics Resolution**: Use 1-minute vs 5-minute metrics only where needed
-- **Container Insights**: Evaluate cost vs value (can add 10-20% to CloudWatch costs)
+- **Container Insights**: Evaluate cost vs value (can add 10-20% to CloudWatch
+  costs)
 
 ### Development/Staging Environments
-- **Separate AWS Account**: Use separate account for non-prod (easier cost tracking)
+- **Separate AWS Account**: Use separate account for non-prod (easier cost
+  tracking)
 - **Reduced Capacity**:
   - Single AZ deployment for dev/staging
   - Single NAT Gateway
@@ -509,7 +534,8 @@ The deployment process will use AWS native services to implement blue/green depl
 
 ## 11. CDK Stack Structure
 
-The CDK application will be organized into logical stacks for maintainability and reusability.
+The CDK application will be organized into logical stacks for maintainability
+and reusability.
 
 ### Proposed Stack Organization
 
@@ -664,7 +690,8 @@ The infrastructure design follows all six pillars:
    - Graviton-based instances (t4g, r6g) for better energy efficiency
 
 ### Additional Best Practices
-- **Tagging Strategy**: Consistent tags for cost allocation and resource management
+- **Tagging Strategy**: Consistent tags for cost allocation and resource
+  management
 - **Change Management**: All infrastructure changes via CDK (no manual changes)
 - **Documentation**: Maintain up-to-date architecture diagrams and runbooks
 - **Regular Reviews**: Quarterly reviews of security, cost, and performance
@@ -678,8 +705,10 @@ Before implementation, the following should be determined:
 
 1. **Domain and DNS**: Do you have a domain? Should CDK manage Route 53?
 2. **SSL Certificate**: Existing certificate or create new via ACM?
-3. **Monitoring Notifications**: Email addresses or integration with Slack/PagerDuty?
-4. **Database Instance Size**: Expected load to determine appropriate instance class?
+3. **Monitoring Notifications**: Email addresses or integration with
+   Slack/PagerDuty?
+4. **Database Instance Size**: Expected load to determine appropriate instance
+   class?
 5. **Multi-Region**: Is multi-region DR required or single region sufficient?
 6. **Budget**: Monthly budget constraints for cost optimization decisions?
 7. **Compliance**: Any specific compliance requirements (HIPAA, SOC2, etc.)?
@@ -691,10 +720,19 @@ Before implementation, the following should be determined:
 
 ## Summary
 
-This infrastructure plan provides a production-ready, scalable, secure, and cost-effective AWS architecture for the OrgCat dotnet core 8 web application. The design follows AWS best practices and the Well-Architected Framework, ensuring operational excellence, security, reliability, performance efficiency, cost optimization, and sustainability.
+This infrastructure plan provides a production-ready, scalable, secure, and
+cost-effective AWS architecture for the OrgCat dotnet core 8 web application.
+The design follows AWS best practices and the Well-Architected Framework,
+ensuring operational excellence, security, reliability, performance efficiency,
+cost optimization, and sustainability.
 
-The phased implementation approach allows for iterative development and testing, with clear milestones. The use of AWS CDK ensures infrastructure is version-controlled, repeatable, and maintainable.
+The phased implementation approach allows for iterative development and testing,
+with clear milestones. The use of AWS CDK ensures infrastructure is
+version-controlled, repeatable, and maintainable.
 
-The database migration strategy is integrated into the deployment process, ensuring migrations run before new application code is deployed, preventing compatibility issues.
+The database migration strategy is integrated into the deployment process,
+ensuring migrations run before new application code is deployed, preventing
+compatibility issues.
 
-Once the open questions are answered, CDK implementation can begin following the proposed stack structure and implementation phases.
+Once the open questions are answered, CDK implementation can begin following the
+proposed stack structure and implementation phases.
