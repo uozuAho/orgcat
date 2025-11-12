@@ -23,6 +23,10 @@ Follow these specs. Use AWS best practices for any missing details.
     - subnet for ECS tasks
     - separate subnet for database
 
+## HTTPS
+- figure out how to add HTTPS termination at the load balancer. or even if
+  that's a good idea. how is this usually done?
+
 ## containers
 The web app code produces two containers: one that runs the web app, another
 that runs database migrations.
