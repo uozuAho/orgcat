@@ -10,7 +10,7 @@ export class OrgcatStack extends cdk.Stack {
     const vpc = new ec2.Vpc(this, 'OrgcatVpc', {
       maxAzs: 2,
       ipAddresses: ec2.IpAddresses.cidr('10.0.0.0/16'),
-      natGateways: 2,
+      natGateways: 0,
       subnetConfiguration: [
         {
           cidrMask: 24,
@@ -20,7 +20,7 @@ export class OrgcatStack extends cdk.Stack {
         {
           cidrMask: 24,
           name: 'EcsTasks',
-          subnetType: ec2.SubnetType.PRIVATE_WITH_EGRESS,
+          subnetType: ec2.SubnetType.PRIVATE_ISOLATED,
         },
         {
           cidrMask: 24,
