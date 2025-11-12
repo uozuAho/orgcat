@@ -23,6 +23,9 @@ Follow these specs. Use AWS best practices for any missing details.
     - subnet for ECS tasks
     - separate subnet for database
 
+## networking review
+- do ecs tasks need egress? maybe make them isolated for now
+
 ## HTTPS
 - figure out how to add HTTPS termination at the load balancer. or even if
   that's a good idea. how is this usually done?
