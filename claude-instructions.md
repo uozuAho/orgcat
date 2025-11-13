@@ -1,6 +1,11 @@
-Add ECR to store the application and database migration containers images.
+Add the web application server to the infrastructure, using ECS.
 
-Follow these specs:
+Use the following specs:
 
-- enable image scanning on push
-- retain last 10 images, delete untagged images after 7 days
+- use ECS fargate
+- service, always on, at least two containers running
+- CPU: 1024: 1 vCPU
+- memory: 512MB
+- web app runs on port 5000 (change ALB forwarding and other infrastructure if
+  necessary)
+- health check is at /health

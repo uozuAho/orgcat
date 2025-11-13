@@ -1,9 +1,11 @@
 import * as cdk from 'aws-cdk-lib/core';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
+import * as ecs from 'aws-cdk-lib/aws-ecs';
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as ecr from 'aws-cdk-lib/aws-ecr';
+import * as logs from 'aws-cdk-lib/aws-logs';
 import { Construct } from 'constructs';
 
 export class OrgcatStack extends cdk.Stack {
@@ -87,8 +89,8 @@ export class OrgcatStack extends cdk.Stack {
 
     ecsSecurityGroup.addIngressRule(
       albSecurityGroup,
-      ec2.Port.tcp(80),
-      'Allow HTTP from ALB'
+      ec2.Port.tcp(5000),
+      'Allow traffic from ALB on port 5000'
     );
 
     const dbSecurityGroup = new ec2.SecurityGroup(this, 'DbSecurityGroup', {
@@ -119,6 +121,82 @@ export class OrgcatStack extends cdk.Stack {
         contentType: 'text/plain',
         messageBody: 'Service temporarily unavailable',
       }),
+    });
+
+    const cluster = new ecs.Cluster(this, 'OrgcatCluster', {
+      vpc,
+      clusterName: 'orgcat-cluster',
+    });
+
+    const taskDefinition = new ecs.FargateTaskDefinition(this, 'OrgcatTaskDefinition', {
+      cpu: 1024,
+      memoryLimitMiB: 512,
+    });
+
+    const logGroup = new logs.LogGroup(this, 'OrgcatAppLogGroup', {
+      logGroupName: '/ecs/orgcat-app',
+      retention: logs.RetentionDays.ONE_WEEK,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+    });
+
+    taskDefinition.addContainer('app', {
+      containerName: 'orgcat-app',
+      image: ecs.ContainerImage.fromEcrRepository(appRepository, 'latest'),
+      portMappings: [
+        {
+          containerPort: 5000,
+          protocol: ecs.Protocol.TCP,
+        },
+      ],
+      logging: ecs.LogDrivers.awsLogs({
+        streamPrefix: 'orgcat-app',
+        logGroup,
+      }),
+      healthCheck: {
+        command: ['CMD-SHELL', 'curl -f http://localhost:5000/health || exit 1'],
+        interval: cdk.Duration.seconds(30),
+        timeout: cdk.Duration.seconds(5),
+        retries: 3,
+        startPeriod: cdk.Duration.seconds(60),
+      },
+    });
+
+    const service = new ecs.FargateService(this, 'OrgcatService', {
+      cluster,
+      taskDefinition,
+      desiredCount: 2,
+      serviceName: 'orgcat-service',
+      assignPublicIp: false,
+      vpcSubnets: {
+        subnetType: ec2.SubnetType.PRIVATE_ISOLATED,
+        onePerAz: false,
+        subnetGroupName: 'EcsTasks',
+      },
+      securityGroups: [ecsSecurityGroup],
+      healthCheckGracePeriod: cdk.Duration.seconds(60),
+    });
+
+    const targetGroup = new elbv2.ApplicationTargetGroup(this, 'OrgcatTargetGroup', {
+      vpc,
+      port: 5000,
+      protocol: elbv2.ApplicationProtocol.HTTP,
+      targetType: elbv2.TargetType.IP,
+      healthCheck: {
+        path: '/health',
+        interval: cdk.Duration.seconds(30),
+        timeout: cdk.Duration.seconds(5),
+        healthyThresholdCount: 2,
+        unhealthyThresholdCount: 3,
+      },
+      deregistrationDelay: cdk.Duration.seconds(30),
+    });
+
+    service.attachToApplicationTargetGroup(targetGroup);
+
+    listener.addTargetGroups('OrgcatTargets', {
+      targetGroups: [targetGroup],
+      priority: 1,
+      conditions: [elbv2.ListenerCondition.pathPatterns(['/*'])],
     });
 
     const distribution = new cloudfront.Distribution(this, 'OrgcatDistribution', {

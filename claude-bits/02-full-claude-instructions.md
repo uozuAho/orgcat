@@ -24,18 +24,25 @@ Follow these specs. Use AWS best practices for any missing details.
     - separate subnet for database
 
 
-## containers
+## WIP containers
 The web app code produces two containers: one that runs the web app, another
 that runs database migrations.
 
-- enable image scanning on push
-- retain last 10 images, delete untagged images after 7 days
-- use ECS fargate
-- web app task
+- DONE enable image scanning on push
+- DONE retain last 10 images, delete untagged images after 7 days
+- DONE use ECS fargate
+- DONE web app task
     - CPU: 512-1024 (0.5-1 vCPU) - adjust based on load testing
     - memory: 512MB
     - web app runs on port 5000
     - health check is at /health
+
+INTERMISSION: test & clean up
+- split stacks?
+- deploy - does web app come up?
+    - add scripts to build, deploy, teardown etc.
+
+
 - database migration task
     - CPU: 512-1024 (0.5-1 vCPU) - adjust based on load testing
     - memory: 512MB
