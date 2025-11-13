@@ -4,3 +4,9 @@ infrastructure using CDK.
 
 The infrastructure code is in infra/cdk, using typescript.
 
+The application code is in src/. The application Dockerfile is at
+src/Dockerfile.
+
+Database schema are managed by a database migration application which is built
+as a container image. The migration application Dockerfile is at
+src/Dockerfile_migrations.

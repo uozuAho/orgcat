@@ -1,6 +1,6 @@
-Modify ./infra/cdk/lib/orgcat-stack.ts to do the following:
+Add ECR to store the application and database migration containers images.
 
-- terminate HTTPS at the ALB, forward traffic to ecs on port 80
-- automate certificates and renewal with AWS certificate manager
-- no custom domain, use amazon-managed certificate with automated renewal
-- don't listen on port 80 on the ALB
+Follow these specs:
+
+- enable image scanning on push
+- retain last 10 images, delete untagged images after 7 days

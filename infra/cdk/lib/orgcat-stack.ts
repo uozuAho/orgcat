@@ -3,11 +3,46 @@ import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
+import * as ecr from 'aws-cdk-lib/aws-ecr';
 import { Construct } from 'constructs';
 
 export class OrgcatStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
+
+    const appRepository = new ecr.Repository(this, 'OrgcatAppRepository', {
+      repositoryName: 'orgcat-app',
+      imageScanOnPush: true,
+      lifecycleRules: [
+        {
+          description: 'Retain last 10 images',
+          maxImageCount: 10,
+        },
+        {
+          description: 'Delete untagged images after 7 days',
+          tagStatus: ecr.TagStatus.UNTAGGED,
+          maxImageAge: cdk.Duration.days(7),
+        },
+      ],
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+
+    const migrationRepository = new ecr.Repository(this, 'OrgcatMigrationRepository', {
+      repositoryName: 'orgcat-migrations',
+      imageScanOnPush: true,
+      lifecycleRules: [
+        {
+          description: 'Retain last 10 images',
+          maxImageCount: 10,
+        },
+        {
+          description: 'Delete untagged images after 7 days',
+          tagStatus: ecr.TagStatus.UNTAGGED,
+          maxImageAge: cdk.Duration.days(7),
+        },
+      ],
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
 
     const vpc = new ec2.Vpc(this, 'OrgcatVpc', {
       maxAzs: 2,
@@ -134,6 +169,18 @@ export class OrgcatStack extends cdk.Stack {
       value: dbSecurityGroup.securityGroupId,
       description: 'Database Security Group ID',
       exportName: 'OrgcatDbSecurityGroupId',
+    });
+
+    new cdk.CfnOutput(this, 'AppRepositoryUri', {
+      value: appRepository.repositoryUri,
+      description: 'Application ECR Repository URI',
+      exportName: 'OrgcatAppRepositoryUri',
+    });
+
+    new cdk.CfnOutput(this, 'MigrationRepositoryUri', {
+      value: migrationRepository.repositoryUri,
+      description: 'Migration ECR Repository URI',
+      exportName: 'OrgcatMigrationRepositoryUri',
     });
   }
 }
