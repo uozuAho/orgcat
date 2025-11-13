@@ -1,13 +1,6 @@
-Add a VPC to the AWS infrastructure. Follow these specs:
+Modify ./infra/cdk/lib/orgcat-stack.ts to do the following:
 
-- single VPC
-- two AZs
-- public ALB
+- terminate HTTPS at the ALB, forward traffic to ecs on port 80
+- automate certificates and renewal with AWS certificate manager
 - no custom domain, use amazon-managed certificate with automated renewal
-- terminate TLS outside of web app, so that web app only deals with plain HTTP
-- per AZ:
-    - subnet for ECS tasks
-    - separate subnet for database
-
-Don't add any ECS or database infrastructure - just focus on networking.
-If there's any missing info, ask me. Use AWS best practices.
+- don't listen on port 80 on the ALB
